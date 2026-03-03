@@ -1,0 +1,299 @@
+═══════════════════════════════════════════════════════════════════════════════
+        EXPLICACIÓN DE COMPONENTES, PROPS, EVENTOS Y CICLO DE VIDA EN VUE.JS
+═══════════════════════════════════════════════════════════════════════════════
+
+Nombre del Estudiante: [Tu nombre]
+Fecha: 25 de febrero de 2026
+Asignatura: Desarrollo de Aplicaciones Full Stack
+Módulo 7 - Lección 1 - Día 3
+
+═══════════════════════════════════════════════════════════════════════════════
+1. ¿CÓMO SE PASAN LOS DATOS CON PROPS?
+═══════════════════════════════════════════════════════════════════════════════
+
+Las PROPS (propiedades) son el mecanismo que Vue.js proporciona para pasar datos 
+desde un componente padre hacia sus componentes hijos. Es una comunicación 
+unidireccional de arriba hacia abajo (padre → hijo).
+
+¿Cómo funcionan?
+
+1. El componente PADRE define los datos que desea compartir:
+   
+   En Padre.vue:
+   data() {
+     return {
+       mensajeParaHijo: 'Hola desde el componente padre'
+     }
+   }
+
+2. El componente PADRE pasa estos datos al HIJO como atributos en la plantilla:
+   
+   <Hijo :mensajeDelPadre="mensajeParaHijo" />
+   
+   La sintaxis con ":" (o v-bind) crea un enlace dinámico entre la prop y el dato.
+
+3. El componente HIJO declara que espera recibir esta prop:
+   
+   En Hijo.vue:
+   props: {
+     mensajeDelPadre: {
+       type: String,      // Tipo de dato esperado
+       required: true     // Es obligatorio recibirlo
+     }
+   }
+
+4. El componente HIJO puede usar esta prop en su plantilla:
+   
+   <p>{{ mensajeDelPadre }}</p>
+
+REGLAS IMPORTANTES DE LAS PROPS:
+• Las props son de solo lectura (inmutables) en el componente hijo.
+• El flujo de datos es siempre padre → hijo, nunca al revés.
+• Se pueden validar especificando tipo, requerimiento y valores por defecto.
+• Si se necesita modificar el dato, se debe crear una copia local o emitir un evento.
+
+VENTAJAS:
+✓ Comunicación clara y predecible entre componentes
+✓ Reutilización de componentes con diferentes datos
+✓ Validación de tipos incorporada
+✓ Documentación implícita de qué datos requiere cada componente
+
+
+═══════════════════════════════════════════════════════════════════════════════
+2. ¿CÓMO SE EMITEN EVENTOS CON $emit?
+═══════════════════════════════════════════════════════════════════════════════
+
+La emisión de eventos con $emit es el mecanismo que Vue.js proporciona para la 
+comunicación de HIJO a PADRE. Permite que un componente hijo notifique al padre 
+sobre acciones o cambios.
+
+¿Cómo funcionan?
+
+1. El componente HIJO emite un evento usando this.$emit():
+   
+   En Hijo.vue:
+   methods: {
+     enviarRespuesta() {
+       this.$emit('respuestaHijo', '¡Hola Padre! Mensaje recibido desde el componente Hijo 👋');
+     }
+   }
+   
+   Sintaxis: this.$emit('nombreDelEvento', datosAEnviar)
+   • Primer parámetro: nombre del evento (en camelCase o kebab-case)
+   • Segundo parámetro (opcional): datos que acompañan al evento
+
+2. El componente PADRE escucha este evento en la plantilla:
+   
+   En Padre.vue:
+   <Hijo 
+     :mensajeDelPadre="mensajeParaHijo" 
+     @respuestaHijo="manejarRespuestaHijo"
+   />
+   
+   La sintaxis con "@" (o v-on) escucha eventos personalizados.
+
+3. El componente PADRE define el método que maneja el evento:
+   
+   methods: {
+     manejarRespuestaHijo(mensaje) {
+       this.respuestaDelHijo = mensaje;
+       console.log('Evento recibido del Hijo:', mensaje);
+     }
+   }
+   
+   El parámetro del método recibe automáticamente los datos enviados por $emit.
+
+CASOS DE USO COMUNES:
+• Notificar al padre de cambios en el estado del hijo
+• Enviar datos del formulario desde un componente hijo
+• Informar sobre acciones del usuario (clics, envíos, etc.)
+• Cerrar modales o diálogos
+• Actualizar datos compartidos
+
+VENTAJAS:
+✓ Mantiene el flujo de datos unidireccional de Vue
+✓ Los componentes permanecen desacoplados y reutilizables
+✓ Comunicación reactiva y automática
+✓ Nomenclatura clara de eventos custom
+
+
+═══════════════════════════════════════════════════════════════════════════════
+3. ¿QUÉ HACE CADA HOOK DEL CICLO DE VIDA UTILIZADO?
+═══════════════════════════════════════════════════════════════════════════════
+
+Los hooks del ciclo de vida son métodos especiales que Vue.js llama automáticamente 
+en diferentes momentos de la existencia de un componente. Permiten ejecutar código 
+en puntos específicos del ciclo de vida.
+
+─────────────────────────────────────────────────────────────────────────────
+A) MOUNTED
+─────────────────────────────────────────────────────────────────────────────
+
+¿Cuándo se ejecuta?
+Se ejecuta inmediatamente después de que el componente ha sido montado y 
+añadido al DOM (Document Object Model) del navegador.
+
+¿Qué significa "montado"?
+• La instancia del componente está completamente creada
+• El HTML del componente está renderizado y visible en la página
+• Se puede acceder al DOM real del componente
+
+En nuestro ejemplo:
+mounted() {
+  console.log('🟢 [MOUNTED] El componente Padre ha sido montado en el DOM');
+}
+
+Casos de uso frecuentes:
+• Realizar peticiones HTTP/AJAX para obtener datos
+• Inicializar librerías de terceros que requieren el DOM
+• Acceder a elementos del DOM con refs
+• Configurar listeners de eventos del navegador
+• Iniciar timers o intervalos
+
+Ejemplo práctico:
+mounted() {
+  // Hacer una petición a una API
+  fetch('https://api.example.com/data')
+    .then(response => response.json())
+    .then(data => this.datos = data);
+    
+  // Acceder a un elemento del DOM
+  this.$refs.inputField.focus();
+}
+
+IMPORTANTE: En mounted() el componente YA está visible, pero sus componentes 
+hijos podrían aún estar montándose.
+
+
+─────────────────────────────────────────────────────────────────────────────
+B) UPDATED
+─────────────────────────────────────────────────────────────────────────────
+
+¿Cuándo se ejecuta?
+Se ejecuta cada vez que los datos reactivos del componente cambian y el DOM 
+se actualiza para reflejar esos cambios.
+
+En nuestro ejemplo:
+updated() {
+  console.log('🔄 [UPDATED] El componente Padre se ha actualizado');
+}
+
+Esto ocurre cuando:
+• Cambia una propiedad del data()
+• Cambia una prop recibida del padre
+• Se actualiza un computed property
+• El componente se re-renderiza por cualquier cambio reactivo
+
+Casos de uso frecuentes:
+• Reaccionar a cambios en el DOM después de actualizaciones
+• Actualizar librerías de terceros cuando los datos cambian
+• Realizar operaciones que dependen del DOM actualizado
+• Logging o debugging de cambios
+
+ADVERTENCIA: Ten cuidado de NO modificar el estado del componente dentro de 
+updated() sin condiciones, ya que esto puede causar un bucle infinito:
+
+updated() {
+  // ❌ MAL - Bucle infinito
+  this.contador++;
+  
+  // ✅ BIEN - Con condición
+  if (this.necesitaActualizacion) {
+    this.actualizarDatos();
+    this.necesitaActualizacion = false;
+  }
+}
+
+IMPORTANTE: updated() se llama después de que el componente y todos sus hijos 
+se hayan actualizado.
+
+
+─────────────────────────────────────────────────────────────────────────────
+C) BEFOREUNMOUNT
+─────────────────────────────────────────────────────────────────────────────
+
+¿Cuándo se ejecuta?
+Se ejecuta justo antes de que el componente sea destruido y eliminado del DOM.
+Es la última oportunidad para realizar limpieza.
+
+En nuestro ejemplo:
+beforeUnmount() {
+  console.log('🔴 [BEFORE UNMOUNT] El componente Padre está a punto de ser destruido');
+}
+
+En este momento:
+• El componente aún está completamente funcional
+• Todavía puedes acceder a los datos, métodos y el DOM
+• Los watchers y event listeners aún están activos
+• Los componentes hijos todavía existen
+
+Casos de uso frecuentes (LIMPIEZA):
+• Cancelar peticiones HTTP pendientes
+• Eliminar event listeners globales
+• Cancelar timers (clearTimeout, clearInterval)
+• Desuscribirse de servicios externos
+• Limpiar referencias a bibliotecas de terceros
+• Cerrar conexiones WebSocket
+
+Ejemplo práctico:
+beforeUnmount() {
+  // Limpiar un intervalo
+  clearInterval(this.intervalId);
+  
+  // Eliminar event listener global
+  window.removeEventListener('resize', this.handleResize);
+  
+  // Cancelar una petición HTTP
+  this.abortController.abort();
+  
+  // Limpiar una librería de terceros
+  this.chartInstance.destroy();
+}
+
+IMPORTANCIA DE LA LIMPIEZA:
+Si no limpias correctamente en beforeUnmount(), puedes causar:
+• Fugas de memoria (memory leaks)
+• Eventos que se siguen ejecutando aunque el componente no exista
+• Errores al intentar actualizar componentes inexistentes
+• Acumulación de listeners y timers
+
+
+═══════════════════════════════════════════════════════════════════════════════
+RESUMEN DEL FLUJO COMPLETO EN NUESTRA PRÁCTICA
+═══════════════════════════════════════════════════════════════════════════════
+
+1. App.vue carga el componente Padre
+2. Padre se monta → se ejecuta mounted()
+3. Padre pasa mensajeParaHijo como prop → Hijo
+4. Hijo recibe la prop mensajeDelPadre y la muestra
+5. Usuario hace clic en el botón del Hijo
+6. Hijo emite evento 'respuestaHijo' con $emit
+7. Padre captura el evento con @respuestaHijo
+8. Padre actualiza respuestaDelHijo → se ejecuta updated()
+9. Si cerramos la aplicación → se ejecuta beforeUnmount()
+
+JERARQUÍA:
+App.vue 
+  └── Padre.vue (contiene hooks del ciclo de vida)
+       └── Hijo.vue (recibe props, emite eventos)
+
+FLUJO DE DATOS:
+Padre → (props) → Hijo
+Hijo → ($emit) → Padre
+
+
+═══════════════════════════════════════════════════════════════════════════════
+CONCLUSIONES
+═══════════════════════════════════════════════════════════════════════════════
+
+• PROPS: Comunicación padre → hijo, datos de solo lectura, unidireccional
+• $EMIT: Comunicación hijo → padre, envío de eventos, desacoplamiento
+• MOUNTED: Inicialización cuando el componente está en el DOM
+• UPDATED: Reacción a cambios en datos reactivos
+• BEFOREUNMOUNT: Limpieza antes de destruir el componente
+
+Estos conceptos son fundamentales para construir aplicaciones Vue.js modulares,
+mantenibles y eficientes. El patrón de props hacia abajo y eventos hacia arriba
+mantiene el flujo de datos predecible y fácil de depurar.
+
+═══════════════════════════════════════════════════════════════════════════════
